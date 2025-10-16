@@ -1,0 +1,57 @@
+
+male(dhanbahadur).
+male(hardik).
+male(ronak).
+male(pratham).
+male(chandrakant).
+female(sangeeta).
+female(yana).
+female(siddhi).
+female(tina).
+female(tiya).
+Facts (Parent Relationships)
+Prolog
+
+parent(dhanbahadur, sangeeta, yana).
+parent(dhanbahadur, sangeeta, ronak).
+parent(hardik, tiya).
+parent(pratham, siddhi, tina).
+parent(pratham, siddhi, sangeeta).
+Rules (Family Relationships)
+Prolog
+
+father(X,Y):-male(X),parent(X,Y).
+mother(X,Y):-female(X),parent(X,Y).
+son(X,Y,Z):-male(X),father(Y,X),mother(Z,X).
+daughter(X,Y,Z):-female(X),father(Y,X),mother(Z,X).
+wife(X,Y):-female(X),parent(Y,X,Z).
+husband(X,Y):-male(X),parent(Y,X,Z).
+grandfather(X,Y):-male(X),father(X,Z),father(Z,Y).
+grandmother(X,Y):-female(X),mother(X,Z),father(Z,Y).
+brother(X,Y):-male(X),parent(Z,W),parent(Z,W,X),sister(Z,W,Y).
+sister(X,Y):-female(X),parent(Z,W),parent(Z,W,X),brother(Z,W,Y).
+sibling(X,Y):-male(X),brother(X,Y),father(Z,Y).
+aunt(X,Y):-female(X),sister(X,Z),father(Z,Y).
+aunty(X,Y):-wife(X,Z),uncle(Z,Y).
+cousinbro(X,Y):-son(X,Y),uncle(Z,Y).
+cousinsis(X,Y):-daughter(X,Z),uncle(Z,Y).
+Compiled Program and Execution
+The image shows the program was compiled and then several queries were executed.
+
+Compilation
+Compiled program:
+| ?- consult('D:/family.pl').
+D:/family.pl compiled, 31 lines read - 7207 bytes written,
+    11 ms
+(16 ms) yes
+Queries and Results
+Query	Result
+`	?- male(A).`
+`	?- female(A).`
+`	?- parent(A,B,C).`
+`	?- father(A,B).`
+`	?- mother(A,B).`
+`	?- wife(A,B).`
+`	?- husband(A,B).`
+`	?- sister(A,B).`
+`	?- brother(A,B).`

@@ -1,0 +1,370 @@
+
+//8 PUZZLE PROBLEM USING STEEPEST HILL CLIMBING
+
+
+#include<iostream.h>
+#include<math.h>
+#include<conio.h>
+
+void printArray(int array[3][3])
+{
+    for (int a=0; a<3; a++)
+    {
+        for (int b=0; b<3; b++)
+        {
+            cout << array[a][b] << "\t";
+        }
+        cout << "\n";
+    }
+    cout << "\n";
+}
+
+int manhattan(int ini[3][3], int fin[3][3])
+{
+    int m=0;
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            if (ini[i][j] > 0)
+            {
+                for (int k=0; k<3; k++)
+                {
+                    for (int l=0; l<3; l++)
+                    {
+                        if (fin[k][l] == ini[i][j])
+                        {
+                            m = m + (abs(i-k) + abs(j-l));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return m;
+}
+
+void makeMove(int temp[3][3], int move)
+{
+    int flag=0;
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            if (temp[i][j] == -1)
+            {
+                if (move == 1) // up
+                {
+                    temp[i][j] = temp[i-1][j];
+                    temp[i-1][j] = -1;
+                    flag=1;
+                    break;
+                }
+                else if (move == 2) // down
+                {
+                    temp[i][j] = temp[i+1][j];
+                    temp[i+1][j] = -1;
+                    flag=1;
+                    break;
+                }
+                else if (move == 3) // left
+                {
+                    temp[i][j] = temp[i][j-1];
+                    temp[i][j-1] = -1;
+                    flag=1;
+                    break;
+                }
+                else // right
+                {
+                    temp[i][j] = temp[i][j+1];
+                    temp[i][j+1] = -1;
+                    flag=1;
+                    break;
+                }
+            }
+        }
+        if (flag==1)
+        {
+            break;
+        }
+    }
+}
+
+int childTraverse(int curr[3][3], int fin[3][3], int move)
+{
+    int temp[3][3];
+    // temp = curr[3][3];
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            temp[i][j] = curr[i][j];
+        }
+    }
+
+    makeMove(temp, move);
+    printArray(temp);
+    int man = manhattan(temp, fin);
+    cout << "The Manhattan number for this child is " << man << "\n\n";
+    return man;
+}
+
+void steepestHillClimb(int ini[3][3], int fin[3][3], int previous)
+{
+    int arr[4];
+
+    cout << "\n----------------------------------------\n";
+    printArray(ini);
+    // check if solved
+    int locOpt=0;
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            if (ini[i][j] == -1)
+            {
+                if (i>0 && previous != 2)
+                {
+                    cout << "Checking child (moving - 1 up) << endl;
+                    arr[0] = childTraverse(ini, fin, 1);
+                }
+                else
+                    arr[0] = 99;
+
+                if (i<2 && previous != 1)
+                {
+                    cout << "Checking child (moving - 1 down) << endl;
+                    arr[1] = childTraverse(ini, fin, 2);
+                }
+                else
+                    arr[1] = 99;
+
+                if (j>0 && previous != 4)
+                {
+                    cout << "Checking child (moving - 1 left) << endl;
+                    arr[2] = childTraverse(ini, fin, 3);
+                }
+                else
+                    arr[2] = 99;
+
+                if (j<2 && previous != 3)
+                {
+                    cout << "Checking child (moving - 1 right) << endl;
+                    arr[3] = childTraverse(ini, fin, 4);
+                }
+                else
+                    arr[3] = 99;
+            }
+        }
+    }
+
+    int locOpt=99;
+    int index=0;
+    for (int i=0; i<4; i++)
+    {
+        if (arr[i] < locOpt)
+        {
+            locOpt = arr[i];
+            index = i+1;
+        }
+    }
+
+    makeMove(ini, index);
+    cout << "Next state (the one with minimum Manhattan number) << endl;
+    printArray(ini);
+
+    if (locOpt == 0)
+    {
+        cout << "Solved! :)" << endl;
+        return;
+    }
+    else
+    {
+        steepestHillClimb(ini, fin, index);
+    }
+}
+
+int main()
+{
+    int initial[3][3], final[3][3], ue; // ue for user entry
+
+    // for user entry
+    cout << "enter initial 3X3 matrix (-1 as empty position)\n\n";
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            cout << "enter element A[" << i << "][" << j << "]\n";
+            cin >> ue;
+            initial[i][j] = ue;
+        }
+    }
+
+    cout << "enter final 3X3 matrix (-1 as empty position)\n\n";
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            cout << "enter element A[" << i << "][" << j << "]\n";
+            cin >> ue;
+            final[i][j] = ue;
+        }
+    }
+
+    cout << "Your initial matrix is :\n";
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            cout << initial[i][j] << "\t";
+        }
+        cout << "\n";
+    }
+    cout << "\n";
+
+    cout << "\nYour final matrix is :\n";
+    for (int i=0; i<3; i++)
+    {
+        for (int j=0; j<3; j++)
+        {
+            cout << final[i][j] << "\t";
+        }
+        cout << "\n";
+    }
+    cout << "\n";
+
+    cout << "Calling SHC function\n";
+    steepestHillClimb(initial, final, 0);
+    getch();
+}
+
+
+
+// shuffle deck of cards
+
+
+#include <iostream>
+#include <stdlib.h>
+#include <time.h>
+#include <string>
+#include <vector>
+#include <conio.h>
+
+using namespace std;
+
+int main()
+{
+    clrscr();
+    int suitNum = 4; // number of suits in a deck
+    int FacesNum = 13; // number of cards in each suit
+    int CardNum = 0; // variable to keep track of number of cards in deck
+    string card = ""; // variable to hold array combos being assigned to vector
+
+    // create arrays for card labels
+    string suits[] = {"Hearts", "Clubs", "Diamonds", "Spades"};
+    string face[] = {"2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King", "Ace"};
+
+    // Create vector to store deck in.
+    vector<string> Cards;
+
+    // Generate the deck
+    for (int i = 0; i < suitNum; i++)
+    {
+        // iterate through suits
+        for (int j = 0; j < FacesNum; j++)
+        {
+            // iterate through faces
+            card = face[j] + " of " + suits[i]; // declare card
+            Cards.push_back(card); // add card to vector
+            CardNum++; // raise card number for every card added to deck
+        }
+    }
+
+    // Shuffle the deck
+    while (CardNum > 0)
+    {
+        // generate a random number based on number of cards left in deck
+        int RCard = rand() % CardNum;
+        string DrawCard = Cards.at(RCard); // access vector syntax: vector.at(place_value);
+
+        // remove cards from vector so they cant be called twice
+        Cards.erase(Cards.begin() + RCard);
+        CardNum--; // lower available cards
+
+        cout << DrawCard << "\n";
+    }
+
+    getch();
+}
+
+Program No. 4 : hill climbing
+
+#include<iostream.h>
+#include<conio.h>
+
+int calCost(int arr[10], int n)
+{
+    int c=0;
+    for(int i=0; i<n; i++)
+    {
+        for(int j=i+1; j<n; j++)
+        {
+            if(arr[i] > arr[j])
+                c++;
+        }
+    }
+    return c;
+}
+
+void swap(int arr[10], int i, int j)
+{
+    int tmp=arr[i];
+    arr[i]=arr[j];
+    arr[j]=tmp;
+}
+
+void main()
+{
+    clrscr();
+    int n, arr[10], bestCost, newCost;
+    
+    cout<<"enter total nor. of elements\n";
+    cin>>n;
+    
+    cout<<"enter array elements\n";
+    for(int i=0; i<n; i++)
+    {
+        cin>>arr[i];
+    }
+    
+    bestCost=calCost(arr, n);
+    
+    while(bestCost>0)
+    {
+        for(int i=0; i<n-1; i++)
+        {
+            swap(arr, i, i+1);
+            newCost=calCost(arr, n);
+            
+            if(bestCost > newCost)
+            {
+                cout<<"after swap \n";
+                for(int i=0; i<n; i++)
+                    cout<<"<"<<arr[i]<<">";
+                cout<<"\n";
+                bestCost=newCost;
+            }
+            else
+            {
+                swap(arr, i, i+1);
+            }
+        }
+    }
+    
+    cout<<"\nfinal ans: \n";
+    for(int i=0; i<n; i++)
+        cout<<"<"<<arr[i]<<">";
+    cout<<"\n";
+    
+    getch();
+}
